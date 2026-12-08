@@ -68,7 +68,7 @@ def ev(b):
  if s>0:s+=8
  elif s<0:s-=8
  return s
-N=0;BUD=9000
+N=0;BUD=7000
 def neg(b,c,d,a,z):
  global N
  N+=1
