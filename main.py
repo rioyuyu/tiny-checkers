@@ -68,7 +68,7 @@ def ev(b):
  if s>0:s+=8
  elif s<0:s-=8
  return s
-N=0;BUD=6500
+N=0;BUD=9000
 def neg(b,c,d,a,z):
  global N
  N+=1
@@ -96,12 +96,13 @@ def best(b,c,lms):
  cs=[]
  for s in lms:
   ps=[P(s[i:i+2]) for i in range(0,len(s),2)]
-  cs.append((ps[0],ps[-1],tuple(M(ps[i],ps[i+1]) for i in range(len(ps)-1) if abs((ps[i]>>2)-(ps[i+1]>>2))==2),s))
- cs.sort(key=lambda m:-len(m[2]))
- bm=cs[0][3]
+  cs.append((ps[0],ps[-1],tuple(M(ps[i],ps[i+1]) for i in range(len(ps)-1) if abs((ps[i]>>2)-(ps[i+1]>>2))==2)))
+ o=sorted(range(len(cs)),key=lambda i:-len(cs[i][2]))
+ bi=o[0]
  for d in range(1,14):
   N=0;bb=None;a=-30001
-  for f,t,cp,_ in cs:
+  for i in o:
+   f,t,cp=cs[i]
    p=b[f];n=p+1 if (MN(p)and CR(c,t)) else p
    sv=[b[x] for x in cp];b[f]=0
    for x in cp:b[x]=0
@@ -109,11 +110,11 @@ def best(b,c,lms):
    v=-neg(b,1-c,d-1,-30001,-a)
    b[t]=0;b[f]=p
    for x,y in zip(cp,sv):b[x]=y
-   if bb is None or v>a:a=v;bb=(f,t,cp)
+   if bb is None or v>a:a=v;bb=i
    if N>BUD:break
   if N>BUD:break
-  bm=[m[3] for m in cs if m[0]==bb[0] and m[1]==bb[1] and m[2]==bb[2]][0]
- return bm
+  bi=bb
+ return lms[bi]
 def post(p,d):
  q=urllib.request.Request(U+p,json.dumps(d).encode(),{"content-type":"application/json"})
  return json.load(urllib.request.urlopen(q))
@@ -123,4 +124,6 @@ while 1:
  while g["status"]=="your_move":
   s=g["position"].split()
   b=[{'.':0,'b':1,'B':2,'w':3,'W':4}[x] for x in s[0]]
-  g=post("/move",{"game":g["game"],"move":best(b,0 if s[1]=="b" else 1,g["legal_moves"])})
+  m=best(b,0 if s[1]=="b" else 1,g["legal_moves"])
+  try:g=post("/move",{"game":g["game"],"move":m})
+  except Exception:g=post("/move",{"game":g["game"],"move":g["legal_moves"][0]})
